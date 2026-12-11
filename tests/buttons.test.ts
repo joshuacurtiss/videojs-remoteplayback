@@ -107,11 +107,32 @@ describe('BaseButton', () => {
    });
 
    it('uses controlText when label rendering is disabled', () => {
-      const { player } = createContext(),
-            button = new BaseButton(player, { addLabelToButton: false, label: 'Cast' });
+      const { player, listeners } = createContext(),
+            button = new BaseButton(player, { addLabelToButton: false });
 
-      expect((button as unknown as MockButton)._controlText).toBe('Cast');
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
       expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
+
+      listeners[EVENTS.DISCONNECTED]?.();
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
+   });
+
+   it('updates the visible label based on the connection state', () => {
+      const { player, listeners } = createContext(),
+            button = new BaseButton(player, { label: 'Cast', disconnectLabel: 'Disconnect casting' }),
+            label = button.el().querySelector('.vjs-remoteplayback-button-label');
+
+      listeners[EVENTS.CONNECTING]?.();
+      expect(label?.textContent).toBe('Cast');
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect(label?.textContent).toBe('Disconnect casting');
+
+      listeners[EVENTS.DISCONNECTED]?.();
+      expect(label?.textContent).toBe('Cast');
    });
 
    it('stays hidden without initializing a plugin that is not in use', () => {

@@ -147,9 +147,22 @@ on the Video.js docs). Use these options to configure the plugin:
      Default: `true`.
    * **`plugins.remotePlayback.label`**: A `string` of the label text to use. For default
      Remote Playback implementation, it is "Cast". If AirPlay is detected, it is
-     "AirPlay". If you customize this label, it will use the same label for any instance.
-     So, if you want different behavior based on presence of AirPlay or not, you will need
-     to handle that logic.
+     "AirPlay". This label is shown while disconnected and while connecting. If you
+     customize this label, it will use the same label for any instance. So, if you want
+     different behavior based on presence of AirPlay or not, you will need to handle that
+     logic.
+   * **`plugins.remotePlayback.disconnectLabel`**: A `string` of the visible label to show
+     while connected. The default is "Disconnect Cast" for Remote Playback and "AirPlay"
+     for AirPlay.
+   * **`plugins.remotePlayback.screenReaderText`**: A `string` for the button's accessible
+     control text. This is used when `addLabelToButton` is `false`. The default is
+     "Open Chromecast menu" for Remote Playback and "Start AirPlay" for AirPlay.
+
+The visible `label` and `disconnectLabel` strings are passed through Video.js
+localization. When using Video.js language data, they can be localization keys as well as
+plain text: with no matching key, Video.js returns the original string. Configure
+`screenReaderText` with text or a localized value appropriate for the player's current
+language.
 
 The button starts hidden and appears only when remote playback availability is confirmed.
 If the browser cannot monitor availability, the button remains hidden.
