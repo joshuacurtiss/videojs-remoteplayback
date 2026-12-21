@@ -37,6 +37,9 @@ export function createBaseButtonConstructor(videojs: VideoJs): RemotePlaybackBut
    const Button = videojs.getComponent('Button');
 
    return class extends Button {
+      private readonly _options: BaseButtonOptions;
+      private readonly _labelEl: HTMLSpanElement | undefined;
+
       private readonly _listeners = {
          [EVENTS.CONNECTING]: () => {
             this.removeClass(CSS_CLASSES.CONNECTED);
@@ -59,20 +62,18 @@ export function createBaseButtonConstructor(videojs: VideoJs): RemotePlaybackBut
       };
 
       public constructor(player: videojs.Player, options: Partial<BaseButtonOptions> = {}) {
-         const { addLabelToButton, label } = Object.assign({}, defaultButtonOptions, options);
-
          super(player, options);
+         this._options = Object.assign({}, defaultButtonOptions, options);
 
          // Add label if configured to do so
-         if (addLabelToButton) {
-            const labelEl = document.createElement('span');
-
-            labelEl.classList.add(CSS_CLASSES.BUTTON_LABEL);
-            labelEl.textContent = this.localize(label);
-            this.el().appendChild(labelEl);
+         if (this._options.addLabelToButton) {
+            this._labelEl = document.createElement('span');
+            this._labelEl.classList.add(CSS_CLASSES.BUTTON_LABEL);
+            this._setLabel(this._options.label);
+            this.el().appendChild(this._labelEl);
             this.el().classList.add(CSS_CLASSES.BUTTON_LARGE);
          } else {
-            this.controlText(label);
+            this.controlText(this._options.label);
          }
 
          // Add event listeners
@@ -103,6 +104,12 @@ export function createBaseButtonConstructor(videojs: VideoJs): RemotePlaybackBut
             this.player().off(event, listener);
          });
          super.dispose();
+      }
+
+      private _setLabel(newLabel: string): void {
+         if (this._labelEl) {
+            this._labelEl.textContent = this.localize(newLabel);
+         }
       }
    };
 }
