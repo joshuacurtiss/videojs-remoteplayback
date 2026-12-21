@@ -108,9 +108,22 @@ describe('BaseButton', () => {
 
    it('uses controlText when label rendering is disabled', () => {
       const { player } = createContext(),
-            button = new BaseButton(player, { addLabelToButton: false, label: 'Cast' });
+            button = new BaseButton(player, { addLabelToButton: false });
 
-      expect((button as unknown as MockButton)._controlText).toBe('Cast');
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
+      expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
+   });
+
+   it('uses custom screen-reader text instead of the label when label rendering is disabled', () => {
+      const { player } = createContext();
+
+      const button = new BaseButton(player, {
+         addLabelToButton: false,
+         label: 'Cast',
+         screenReaderText: 'Choose a device',
+      });
+
+      expect((button as unknown as MockButton)._controlText).toBe('Choose a device');
       expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
    });
 
@@ -235,5 +248,13 @@ describe('AirPlayButton', () => {
       expect(button.el().classList.contains('vjs-remoteplayback-button-lg')).toBe(true);
       expect(classes).toContain('airplay');
       expect(classes).toContain('vjs-remoteplayback-button');
+   });
+
+   it('uses the default AirPlay screen-reader text when the label is disabled', () => {
+      const { player } = createContext(),
+            button = new AirPlayButton(player, { addLabelToButton: false });
+
+      expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
+      expect((button as unknown as MockButton)._controlText).toBe('Start AirPlay');
    });
 });
