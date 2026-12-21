@@ -9,6 +9,7 @@ import { isPlayerWithRemotePlaybackPlugin } from '../RemotePlaybackPlugin';
 export interface BaseButtonOptions extends videojs.ComponentOptions {
    addLabelToButton: boolean;
    label: string;
+   disconnectLabel: string;
    screenReaderText: string;
 }
 
@@ -17,6 +18,7 @@ export interface BaseButtonOptions extends videojs.ComponentOptions {
 export const defaultButtonOptions: BaseButtonOptions = {
    addLabelToButton: true,
    label: 'Cast',
+   disconnectLabel: 'Disconnect Cast',
    screenReaderText: 'Open Chromecast menu',
 };
 
@@ -46,14 +48,17 @@ export function createBaseButtonConstructor(videojs: VideoJs): RemotePlaybackBut
          [EVENTS.CONNECTING]: () => {
             this.removeClass(CSS_CLASSES.CONNECTED);
             this.addClass(CSS_CLASSES.CONNECTING);
+            this._setLabel(this._options.label);
          },
          [EVENTS.CONNECTED]: () => {
             this.removeClass(CSS_CLASSES.CONNECTING);
             this.addClass(CSS_CLASSES.CONNECTED);
+            this._setLabel(this._options.disconnectLabel);
          },
          [EVENTS.DISCONNECTED]: () => {
             this.removeClass(CSS_CLASSES.CONNECTING);
             this.removeClass(CSS_CLASSES.CONNECTED);
+            this._setLabel(this._options.label);
          },
          [EVENTS.AVAILABLE]: () => {
             this.show();

@@ -107,11 +107,17 @@ describe('BaseButton', () => {
    });
 
    it('uses controlText when label rendering is disabled', () => {
-      const { player } = createContext(),
+      const { player, listeners } = createContext(),
             button = new BaseButton(player, { addLabelToButton: false });
 
       expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
       expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
+
+      listeners[EVENTS.DISCONNECTED]?.();
+      expect((button as unknown as MockButton)._controlText).toBe('Open Chromecast menu');
    });
 
    it('uses custom screen-reader text instead of the label when label rendering is disabled', () => {
@@ -125,6 +131,24 @@ describe('BaseButton', () => {
 
       expect((button as unknown as MockButton)._controlText).toBe('Choose a device');
       expect(button.el().querySelector('.vjs-remoteplayback-button-label')).toBeNull();
+   });
+
+   it('updates the visible label based on the connection state', () => {
+      const { player, listeners } = createContext(),
+            button = new BaseButton(player, { label: 'Cast', disconnectLabel: 'Disconnect casting' }),
+            label = button.el().querySelector('.vjs-remoteplayback-button-label');
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect(label?.textContent).toBe('Disconnect casting');
+
+      listeners[EVENTS.CONNECTING]?.();
+      expect(label?.textContent).toBe('Cast');
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect(label?.textContent).toBe('Disconnect casting');
+
+      listeners[EVENTS.DISCONNECTED]?.();
+      expect(label?.textContent).toBe('Cast');
    });
 
    it('stays hidden without initializing a plugin that is not in use', () => {
@@ -248,6 +272,17 @@ describe('AirPlayButton', () => {
       expect(button.el().classList.contains('vjs-remoteplayback-button-lg')).toBe(true);
       expect(classes).toContain('airplay');
       expect(classes).toContain('vjs-remoteplayback-button');
+   });
+
+   it('uses the default AirPlay disconnect label when connected', () => {
+      const { player, listeners } = createContext(),
+            button = new AirPlayButton(player, { label: 'Start casting' }),
+            label = button.el().querySelector('.vjs-remoteplayback-button-label');
+
+      expect(label?.textContent).toBe('Start casting');
+
+      listeners[EVENTS.CONNECTED]?.();
+      expect(label?.textContent).toBe('AirPlay');
    });
 
    it('uses the default AirPlay screen-reader text when the label is disabled', () => {

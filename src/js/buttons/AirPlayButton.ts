@@ -8,6 +8,7 @@ import { createBaseButtonConstructor, BaseButtonOptions } from './BaseButton';
 export const defaultAirPlayButtonOptions: BaseButtonOptions = {
    addLabelToButton: true,
    label: 'AirPlay',
+   disconnectLabel: 'AirPlay',
    screenReaderText: 'Start AirPlay',
 };
 
