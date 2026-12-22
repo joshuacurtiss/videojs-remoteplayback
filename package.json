@@ -20,7 +20,7 @@
       "build": "vite build",
       "dev": "vite --config vite.dev.config.ts",
       "test": "vitest run",
-      "check-node-version": "check-node-version --node 24.22.3 --npm 11.19.1 --print",
+      "check-node-version": "check-node-version --node 24.24.0 --npm 11.21.3 --print",
       "stylelint": "stylelint './src/styles/**/*.scss'",
       "commitlint": "commitlint --from 793bcc7",
       "eslint": "eslint .",
